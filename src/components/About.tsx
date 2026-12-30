@@ -1,9 +1,8 @@
 import React from 'react'
 import { ScrollReveal } from './ScrollReveal'
 import { SectionEyebrow } from './SectionEyebrow'
-import { ArrowRight, Terminal, ShieldCheck, Layers, GitBranch, Server, Cpu } from 'lucide-react'
+import { ArrowRight, Terminal, ShieldCheck, Layers, Server } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { BorderBeam } from './ui/BorderBeam'
 
 const STACK_BADGES = [
   { name: 'TypeScript', category: 'Language' },
@@ -109,8 +108,6 @@ export function About() {
       {/* Production Stack & Capabilities Banner */}
       <ScrollReveal delay={0.28}>
         <div className="card-tactile drafting-card p-6 sm:p-8 relative overflow-hidden flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 transition-colors duration-300">
-          <BorderBeam size={260} duration={14} colorFrom="var(--accent-primary)" colorTo="var(--accent-secondary)" />
-
           <div className="max-w-2xl relative z-10">
             <div className="flex items-center gap-2 mb-2 font-mono text-[11px] text-[var(--text-muted)] uppercase tracking-wider">
               <Server className="w-3.5 h-3.5 text-[var(--accent-primary)]" />

@@ -1,7 +1,5 @@
 import React, { useState } from 'react'
 import { Bot, Globe, Database, Palette, CheckCircle2, ArrowRight, Layers } from 'lucide-react'
-import { GrainOverlay } from '../components/GrainOverlay'
-import { GlobalCanvasBackground } from '../components/ui/GlobalCanvasBackground'
 import { Footer } from '../components/Footer'
 import { Navbar } from '../components/Navbar'
 import { ServiceArchitecturePreview } from '../components/services/ServiceArchitecturePreview'
@@ -92,9 +90,7 @@ export default function ServicesPage() {
   const MobileIcon = mobilePillar.icon
 
   return (
-    <div className="min-h-screen bg-transparent text-[var(--text-primary)] relative selection:bg-[var(--accent-primary)] selection:text-white transition-colors duration-300 select-none">
-      <GrainOverlay />
-      <GlobalCanvasBackground />
+    <div className="min-h-screen bg-[var(--bg-base)] text-[var(--text-primary)] relative selection:bg-[var(--accent-primary)] selection:text-white transition-colors duration-300 select-none">
 
       {/* Modern Responsive Navbar */}
       <Navbar />

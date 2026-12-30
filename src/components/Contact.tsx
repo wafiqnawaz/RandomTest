@@ -80,11 +80,11 @@ export function Contact() {
     {
       id: 'instagram',
       name: 'Instagram',
-      handle: 'nayaklabs.ai',
+      handle: 'nayaklabs.si',
       badge: 'Build logs',
       desc: 'Follow our updates, project previews, engineering notes, and behind-the-scenes build logs directly from our team.',
       actionText: 'Follow on Instagram',
-      href: 'https://www.instagram.com/nayaklabs.ai?stkn=MXd0eGJwcjVvZDB5dw==',
+      href: 'https://www.instagram.com/nayaklabs.si',
       icon: InstagramIcon,
       accentColor: 'var(--accent-tertiary)',
       badgeClass: 'text-[var(--accent-tertiary)] bg-[var(--accent-tertiary)]/10 border-[var(--accent-tertiary)]/20',

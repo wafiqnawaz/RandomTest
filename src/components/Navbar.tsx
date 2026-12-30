@@ -65,32 +65,59 @@ export function Navbar({ onScrollTo, onReplayIntro }: NavbarProps) {
       return
     }
 
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 20)
+    const checkSections = ['products', 'services', 'academics', 'why-us', 'social']
+    let sectionTops: { id: string; top: number }[] = []
+    let rafId: number | null = null
 
-      // Section tracking on homepage:
-      // Highlighting Home when at the top, and Products, Services, Academics, Workflow, Dispatches as user scrolls
-      const scrollPos = window.scrollY + 220
-      const checkSections = ['products', 'services', 'academics', 'why-us', 'social']
-      let currentSection = 'home'
-
-      for (let i = checkSections.length - 1; i >= 0; i--) {
-        const id = checkSections[i]
-        const el = document.getElementById(id)
-        if (el) {
-          const top = el.getBoundingClientRect().top + window.scrollY
-          if (scrollPos >= top) {
-            currentSection = id
-            break
-          }
-        }
-      }
-      setActiveSection(currentSection)
+    const computeOffsets = () => {
+      sectionTops = checkSections
+        .map((id) => {
+          const el = document.getElementById(id)
+          if (!el) return null
+          return { id, top: el.getBoundingClientRect().top + window.scrollY }
+        })
+        .filter((item): item is { id: string; top: number } => item !== null)
     }
 
+    const updateActive = () => {
+      rafId = null
+      const y = window.scrollY
+      setScrolled((prev) => {
+        const next = y > 20
+        return prev === next ? prev : next
+      })
+
+      const scrollPos = y + 220
+      let currentSection = 'home'
+      for (let i = sectionTops.length - 1; i >= 0; i--) {
+        if (scrollPos >= sectionTops[i].top) {
+          currentSection = sectionTops[i].id
+          break
+        }
+      }
+      setActiveSection((prev) => (prev === currentSection ? prev : currentSection))
+    }
+
+    const handleScroll = () => {
+      if (rafId !== null) return
+      rafId = requestAnimationFrame(updateActive)
+    }
+
+    const handleResize = () => {
+      computeOffsets()
+      handleScroll()
+    }
+
+    computeOffsets()
+    updateActive()
+
     window.addEventListener('scroll', handleScroll, { passive: true })
-    handleScroll()
-    return () => window.removeEventListener('scroll', handleScroll)
+    window.addEventListener('resize', handleResize, { passive: true })
+    return () => {
+      if (rafId !== null) cancelAnimationFrame(rafId)
+      window.removeEventListener('scroll', handleScroll)
+      window.removeEventListener('resize', handleResize)
+    }
   }, [isHome, location.pathname])
 
   // Update sliding pill highlight position
@@ -208,7 +235,7 @@ export function Navbar({ onScrollTo, onReplayIntro }: NavbarProps) {
               <span className="font-display font-bold text-[var(--text-primary)] text-sm sm:text-base tracking-tight whitespace-nowrap transition-opacity duration-200 group-hover:opacity-85">
                 Nayak Labs
               </span>
-              <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent-primary)] shrink-0 inline-block shadow-[0_0_8px_var(--accent-primary)]" />
+              <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent-primary)] shrink-0 inline-block" />
             </Link>
           </div>
 
@@ -269,11 +296,11 @@ export function Navbar({ onScrollTo, onReplayIntro }: NavbarProps) {
 
             <button
               onClick={handleConnectClick}
-              className="hidden sm:inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full text-xs font-mono font-bold text-white bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 border border-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_2px_8px_rgba(124,58,237,0.35)] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.65),0_4px_14px_rgba(124,58,237,0.5)] hover:scale-[1.02] active:scale-[0.97] transition-all duration-200 cursor-pointer group select-none"
+              className="hidden sm:inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full text-xs font-body font-semibold text-white bg-[var(--accent-primary)] hover:bg-[var(--accent-secondary)] transition-colors duration-150 cursor-pointer group select-none"
               aria-label="Connect with Nayak Labs"
             >
               <span>Connect</span>
-              <ArrowRight className="w-3 h-3 transition-transform duration-200 group-hover:translate-x-0.5" />
+              <ArrowRight className="w-3 h-3 transition-transform duration-150 group-hover:translate-x-0.5" />
             </button>
 
             {/* Mobile Menu Trigger */}
@@ -320,7 +347,6 @@ export function Navbar({ onScrollTo, onReplayIntro }: NavbarProps) {
                   }`}
               >
                 <span>{link.label}</span>
-                <span className="font-mono text-xs text-[var(--text-muted)]">{link.num}</span>
               </button>
             ))}
 

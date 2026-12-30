@@ -38,13 +38,8 @@ export function CurvedLoop({
     const container = containerRef.current
     if (!container) return
 
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        isVisibleRef.current = entry.isIntersecting
-      },
-      { threshold: 0.05 }
-    )
-    observer.observe(container)
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (prefersReducedMotion) return
 
     // Measure single chunk width for exact seamless wrap
     if (measureTextRef.current) {
@@ -57,11 +52,12 @@ export function CurvedLoop({
     }
 
     let lastTime = performance.now()
+    let running = false
 
     const animate = (time: number) => {
-      if (!isVisibleRef.current) {
-        lastTime = time
-        animFrameRef.current = requestAnimationFrame(animate)
+      if (!isVisibleRef.current || document.hidden) {
+        running = false
+        animFrameRef.current = null
         return
       }
 
@@ -86,16 +82,50 @@ export function CurvedLoop({
       }
 
       if (textPathRef.current) {
-        textPathRef.current.setAttribute('startOffset', `${offsetRef.current}px`)
+        textPathRef.current.setAttribute('startOffset', `${offsetRef.current.toFixed(1)}px`)
       }
 
       animFrameRef.current = requestAnimationFrame(animate)
     }
 
-    animFrameRef.current = requestAnimationFrame(animate)
+    const startLoop = () => {
+      if (running || document.hidden || !isVisibleRef.current) return
+      running = true
+      lastTime = performance.now()
+      animFrameRef.current = requestAnimationFrame(animate)
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        isVisibleRef.current = entry.isIntersecting
+        if (entry.isIntersecting) {
+          startLoop()
+        } else if (animFrameRef.current) {
+          cancelAnimationFrame(animFrameRef.current)
+          animFrameRef.current = null
+          running = false
+        }
+      },
+      { threshold: 0.05 }
+    )
+    observer.observe(container)
+
+    const handleVisibility = () => {
+      if (document.hidden) {
+        if (animFrameRef.current) {
+          cancelAnimationFrame(animFrameRef.current)
+          animFrameRef.current = null
+          running = false
+        }
+      } else {
+        startLoop()
+      }
+    }
+    document.addEventListener('visibilitychange', handleVisibility)
 
     return () => {
       observer.disconnect()
+      document.removeEventListener('visibilitychange', handleVisibility)
       if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current)
     }
   }, [speed, direction, speedMultiplier, text, fontSize])

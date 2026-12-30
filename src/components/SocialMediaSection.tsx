@@ -36,7 +36,7 @@ export const INSTAGRAM_POSTS: InstagramPost[] = [
     image: '/social-posts/NLpost1.jpeg',
     caption: 'How AI understands meaning: Words are just text to a computer — embeddings change that. Words in, numbers out, meaning preserved. A deep dive into semantic vector spaces.',
     date: '2d ago',
-    postUrl: 'https://www.instagram.com/nayaklabs.ai?stkn=MXd0eGJwcjVvZDB5dw==',
+    postUrl: 'https://www.instagram.com/nayaklabs.si',
     tag: '#Embeddings',
     likesCount: 2480,
     commentsCount: 64,
@@ -48,7 +48,7 @@ export const INSTAGRAM_POSTS: InstagramPost[] = [
     image: '/social-posts/NLpost2.jpeg',
     caption: "Retrieval-Augmented Generation (RAG): When LLMs don't just guess — they actually look things up. Transitioning from static Text AI to grounded, real-time Multimodal intelligence.",
     date: '4d ago',
-    postUrl: 'https://www.instagram.com/nayaklabs.ai?stkn=MXd0eGJwcjVvZDB5dw==',
+    postUrl: 'https://www.instagram.com/nayaklabs.si',
     tag: '#PromptEngineering',
     likesCount: 3190,
     commentsCount: 89,
@@ -60,7 +60,7 @@ export const INSTAGRAM_POSTS: InstagramPost[] = [
     image: '/social-posts/NLpost3.jpeg',
     caption: 'Why RAG Exists: Why AI needed a better way to find information. Moving from guessing to grounded context across 6 sections in plain English.',
     date: '1w ago',
-    postUrl: 'https://www.instagram.com/nayaklabs.ai?stkn=MXd0eGJwcjVvZDB5dw==',
+    postUrl: 'https://www.instagram.com/nayaklabs.si',
     tag: '#GenerativeAI',
     likesCount: 4120,
     commentsCount: 115,
@@ -72,7 +72,7 @@ export const INSTAGRAM_POSTS: InstagramPost[] = [
     image: '/social-posts/NLpost4.jpeg',
     caption: 'How AI measures similarity: Not comparing words — comparing angles. Cosine similarity and the vector mathematics powering modern semantic search engines.',
     date: '2w ago',
-    postUrl: 'https://www.instagram.com/nayaklabs.ai?stkn=MXd0eGJwcjVvZDB5dw==',
+    postUrl: 'https://www.instagram.com/nayaklabs.si',
     tag: '#CosineSimilarity',
     likesCount: 3640,
     commentsCount: 78,
@@ -84,7 +84,7 @@ export const INSTAGRAM_POSTS: InstagramPost[] = [
     image: nayakLabsLogoImg,
     caption: 'Nayak Labs: Pioneering agentic engineering, high-performance distributed systems, and real-time AI architectures from Bengaluru. Welcome to our engineering journal.',
     date: 'Featured',
-    postUrl: 'https://www.instagram.com/nayaklabs.ai?stkn=MXd0eGJwcjVvZDB5dw==',
+    postUrl: 'https://www.instagram.com/nayaklabs.si',
     tag: '#NayakLabs',
     likesCount: 5280,
     commentsCount: 142,
@@ -157,7 +157,7 @@ function InstagramCard({
             <div className="w-full h-full rounded-full bg-[#F4ECE1] p-1 flex items-center justify-center overflow-hidden">
               <img
                 src={nayakLabsLogoImg}
-                alt="nayaklabs.ai"
+                alt="nayaklabs.si"
                 className="w-full h-full object-contain object-center scale-110"
               />
             </div>
@@ -167,7 +167,7 @@ function InstagramCard({
           <div className="flex flex-col min-w-0 leading-tight">
             <div className="flex items-center gap-1">
               <span className="font-mono text-xs font-bold text-[var(--text-primary)] truncate">
-                nayaklabs.ai
+                nayaklabs.si
               </span>
               <CheckCircle2 className="w-3 h-3 text-[#3897f0] fill-[#3897f0] text-white shrink-0" />
             </div>
@@ -290,7 +290,7 @@ function InstagramCard({
         {/* Concise Caption */}
         <p className="text-[12px] sm:text-[12.5px] text-[var(--text-secondary)] leading-snug font-body line-clamp-2">
           <span className="font-mono font-bold text-[var(--text-primary)] mr-1">
-            nayaklabs.ai
+            nayaklabs.si
           </span>
           {item.caption}{' '}
           {item.tag && (
@@ -351,7 +351,7 @@ export function SocialMediaSection() {
                 : p.image || nayakLabsLogoImg,
             caption: p.caption || '',
             date: p.date || 'Recent',
-            postUrl: p.postUrl || 'https://www.instagram.com/nayaklabs.ai?stkn=MXd0eGJwcjVvZDB5dw==',
+            postUrl: p.postUrl || 'https://www.instagram.com/nayaklabs.si',
             tag: p.tag || '#BuildLog',
             likesCount: p.likesCount || 1200 + Math.floor(Math.random() * 800),
             commentsCount: p.commentsCount || 20 + Math.floor(Math.random() * 50),
@@ -567,7 +567,7 @@ export function SocialMediaSection() {
               <div>
                 <div className="flex items-center gap-1.5">
                   <span className="font-mono text-base sm:text-lg font-bold text-[var(--text-primary)] tracking-tight">
-                    nayaklabs.ai
+                    nayaklabs.si
                   </span>
                   <CheckCircle2 className="w-4 h-4 text-[#3897f0] fill-[#3897f0] text-white" />
                   <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-violet-500/15 text-violet-400 border border-violet-500/30 font-semibold hidden sm:inline-block">
@@ -594,13 +594,13 @@ export function SocialMediaSection() {
               </div>
 
               <a
-                href="https://www.instagram.com/nayaklabs.ai?stkn=MXd0eGJwcjVvZDB5dw=="
+                href="https://www.instagram.com/nayaklabs.si"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-full font-mono text-xs font-semibold bg-gradient-to-r from-[#833ab4] via-[#dc2743] to-[#f09433] hover:opacity-95 text-white shadow-[0_4px_16px_rgba(220,39,67,0.35)] transition-all transform active:scale-95 group cursor-pointer"
               >
                 <InstagramLogoSvg className="w-3.5 h-3.5 text-white" />
-                <span>Follow @nayaklabs.ai</span>
+                <span>Follow @nayaklabs.si</span>
                 <ExternalLink className="w-3 h-3 text-white/80 group-hover:translate-x-0.5 transition-transform" />
               </a>
             </div>

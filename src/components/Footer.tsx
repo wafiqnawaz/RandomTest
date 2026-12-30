@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useTheme } from '../utils/themeContext'
 import { ArrowUp, Sun, Moon } from 'lucide-react'
@@ -8,10 +8,25 @@ interface FooterProps {
   onReplayIntro?: () => void
 }
 
-export function Footer({ onScrollTo, onReplayIntro }: FooterProps) {
+function formatBengaluruTime() {
+  return new Intl.DateTimeFormat('en-IN', {
+    timeZone: 'Asia/Kolkata',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: true,
+  }).format(new Date())
+}
+
+export function Footer({ onScrollTo }: FooterProps) {
   const { themeMode, toggleThemeMode } = useTheme()
   const location = useLocation()
   const navigate = useNavigate()
+  const [istTime, setIstTime] = useState(formatBengaluruTime)
+
+  useEffect(() => {
+    const id = setInterval(() => setIstTime(formatBengaluruTime()), 30000)
+    return () => clearInterval(id)
+  }, [])
 
   const handleScroll = (id: string) => {
     if (location.pathname === '/') {
@@ -59,18 +74,23 @@ export function Footer({ onScrollTo, onReplayIntro }: FooterProps) {
 
           <div>
             <p className="font-bold text-[var(--text-primary)] mb-3">
-              Products
+              Signature Product
             </p>
             <ul className="flex flex-col gap-2.5 text-[var(--text-secondary)] font-body text-xs">
               <li>
                 <Link to="/products" className="hover:text-[var(--text-primary)] transition-colors">
-                  DI Notes Visualizer
+                  Palate
                 </Link>
               </li>
               <li>
-                <Link to="/products" className="hover:text-[var(--text-primary)] transition-colors">
-                  Event Mesh
-                </Link>
+                <a
+                  href="https://palate-staging.nayaklabs-ai.workers.dev"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-[var(--text-primary)] transition-colors"
+                >
+                  Live Preview ↗
+                </a>
               </li>
             </ul>
           </div>
@@ -132,12 +152,12 @@ export function Footer({ onScrollTo, onReplayIntro }: FooterProps) {
               </li>
               <li>
                 <a
-                  href="https://www.instagram.com/nayaklabs.ai?stkn=MXd0eGJwcjVvZDB5dw=="
+                  href="https://www.instagram.com/nayaklabs.si"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="hover:text-[var(--text-primary)] transition-colors"
                 >
-                  Instagram (@nayaklabs.ai) ↗
+                  Instagram (@nayaklabs.si) ↗
                 </a>
               </li>
             </ul>
@@ -146,24 +166,19 @@ export function Footer({ onScrollTo, onReplayIntro }: FooterProps) {
 
         {/* Bottom footer row */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6 pt-8 font-body text-xs text-[var(--text-muted)]">
-          {/* Copyright */}
-          <div className="flex items-center gap-2">
+          {/* Copyright & Local Time */}
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <p className="text-xs text-[var(--text-secondary)]">
               © 2026 Nayak Labs · Bengaluru, India
             </p>
+            <span className="text-[var(--border-strong)]" aria-hidden="true">·</span>
+            <p className="font-mono text-[11px] text-[var(--text-muted)]">
+              {istTime} IST
+            </p>
           </div>
 
-          {/* Actions: Replay Intro, Theme & Back to top */}
-          <div className="flex flex-wrap items-center gap-3 sm:gap-4 text-xs">
-            {onReplayIntro && (
-              <button
-                onClick={onReplayIntro}
-                className="btn-ghost flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[var(--border-base)] hover:border-[var(--accent-primary)] text-[var(--accent-primary)] transition-all cursor-pointer shadow-xs font-medium"
-                title="Replay intro sequence"
-              >
-                <span>Replay Intro ↺</span>
-              </button>
-            )}
+          {/* Actions: Theme & Back to top */}
+          <div className="flex flex-wrap items-center gap-3 text-xs">
 
             <button
               onClick={() => toggleThemeMode()}

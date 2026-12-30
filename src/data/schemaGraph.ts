@@ -14,7 +14,7 @@ export const organizationSchema = {
   description:
     'Software engineering studio building developer tools, modern cloud applications, and hands-on technical training.',
   sameAs: [
-    'https://instagram.com/nayaklabs.ai',
+    'https://instagram.com/nayaklabs.si',
   ],
   founder: {
     '@type': 'Person',

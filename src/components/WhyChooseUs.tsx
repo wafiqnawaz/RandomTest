@@ -2,7 +2,6 @@ import React, { useState } from 'react'
 import { ScrollReveal } from './ScrollReveal'
 import { SectionEyebrow } from './SectionEyebrow'
 import { CheckCircle2, ArrowRight, ShieldCheck, Zap, GitCommit, FileCode, Clock } from 'lucide-react'
-import { BorderBeam } from './ui/BorderBeam'
 
 interface MilestoneStep {
   id: string
@@ -147,7 +146,6 @@ export function WhyChooseUs() {
         {/* Interactive Active Milestone Panel */}
         <ScrollReveal delay={0.16} variant="blur-focus">
           <div className="card-tactile drafting-card p-6 sm:p-10 relative overflow-hidden group">
-            <BorderBeam size={280} duration={14} colorFrom="var(--accent-primary)" colorTo="var(--accent-secondary)" />
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start relative z-10">
               {/* Left Column: Stage Detail */}
               <div className="lg:col-span-7">
@@ -177,7 +175,7 @@ export function WhyChooseUs() {
                     <div
                       key={i}
                       className={`h-1.5 rounded-full transition-all duration-300 ${i <= activeStepIndex
-                          ? 'w-8 bg-[var(--accent-primary)] shadow-[0_0_12px_var(--accent-primary)]'
+                          ? 'w-8 bg-[var(--accent-primary)]'
                           : 'w-2 bg-[var(--border-base)]'
                         }`}
                     />

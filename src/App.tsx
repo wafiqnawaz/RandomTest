@@ -1,12 +1,10 @@
-import React, { useEffect, useLayoutEffect, useCallback, useRef, useState } from 'react'
+import React, { useEffect, useLayoutEffect, useCallback, useRef, useState, Suspense, lazy } from 'react'
 import { BrowserRouter, Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import Lenis from 'lenis'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 
 import { ThemeProvider } from './utils/themeContext'
-import { GrainOverlay } from './components/GrainOverlay'
-import { GlobalCanvasBackground } from './components/ui/GlobalCanvasBackground'
 import { SEOHead } from './components/seo/SEOHead'
 import { Navbar } from './components/Navbar'
 import { Hero3D } from './components/Hero3D'
@@ -18,34 +16,25 @@ import { SocialMediaSection } from './components/SocialMediaSection'
 import { Footer } from './components/Footer'
 import { IntroSequence } from './components/intro/IntroSequence'
 import { SectionRailTracker } from './components/ui/SectionRailTracker'
-import { TargetCursor, CurvedLoop } from './components/ui/react-bits'
 
 import { useDeviceProfile } from './utils/useDeviceProfile'
 import { ambientAudio } from './utils/audioEngine'
 
-// Page Level Views
-import ProductsPage from './pages/ProductsPage'
-import ServicesPage from './pages/ServicesPage'
-import AcademicsPage from './pages/AcademicsPage'
-import ComingSoon from './pages/ComingSoon'
+// Lazy-loaded page-level views for faster initial load
+const ProductsPage = lazy(() => import('./pages/ProductsPage'))
+const ServicesPage = lazy(() => import('./pages/ServicesPage'))
+const AcademicsPage = lazy(() => import('./pages/AcademicsPage'))
+const ComingSoon = lazy(() => import('./pages/ComingSoon'))
 
 gsap.registerPlugin(ScrollTrigger)
 
-// Route title & scroll restoration
+// Scroll restoration on route change (document.title is managed by SEOHead)
 function ScrollToTop() {
   const { pathname } = useLocation()
   useLayoutEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' })
-    ScrollTrigger.refresh()
-
-    const titles: Record<string, string> = {
-      '/': 'Nayak Labs — Software Studio, Platforms & Engineering',
-      '/products': 'Nayak Labs — Products & Platforms — Making complex things feel simple',
-      '/services': 'Nayak Labs — Software Engineering Services',
-      '/academics': 'Nayak Labs — Technical Training & Mentorship',
-      '/coming-soon': 'Nayak Labs — Releasing Soon',
-    }
-    document.title = titles[pathname] || 'Nayak Labs — Software Studio, Platforms & Engineering'
+    const raf = requestAnimationFrame(() => ScrollTrigger.refresh())
+    return () => cancelAnimationFrame(raf)
   }, [pathname])
   return null
 }
@@ -74,37 +63,10 @@ function MainLayout() {
     device.width >= 1024 &&
     !device.isTouch
 
-  const [introFinished, setIntroFinished] = useState(() => {
-    if (typeof window === 'undefined') return true
-    const w = window.innerWidth
-    const isTouch = window.matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window
-    if (w < 1024 || isTouch) return true
-
-    try {
-      return sessionStorage.getItem('nayak_intro_seen_v2') === 'true'
-    } catch {
-      return false
-    }
-  })
+  const [introFinished, setIntroFinished] = useState(true)
   const [forceReplay, setForceReplay] = useState(false)
-  const [heroAwake, setHeroAwake] = useState(() => {
-    if (typeof window === 'undefined') return true
-    const w = window.innerWidth
-    const isTouch = window.matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window
-    return w < 1024 || isTouch
-  })
-
-  const [railIgnited, setRailIgnited] = useState(() => {
-    if (typeof window === 'undefined') return true
-    const w = window.innerWidth
-    const isTouch = window.matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window
-    if (w < 1024 || isTouch) return true
-    try {
-      return sessionStorage.getItem('nayak_intro_seen_v2') === 'true'
-    } catch {
-      return false
-    }
-  })
+  const [heroAwake, setHeroAwake] = useState(true)
+  const [railIgnited, setRailIgnited] = useState(true)
 
   // Ensure mobile and tablet immediately wake hero and mark intro as finished
   useEffect(() => {
@@ -116,15 +78,16 @@ function MainLayout() {
     }
   }, [isDesktopIntroTarget, introFinished])
 
-  // Initialize Lenis smooth scroll ONLY on non-touch (desktop/laptop/TV) devices with 60Hz display lag smoothing
+  // Initialize Lenis smooth scroll ONLY on non-touch desktop devices and when reduced motion is off
   useEffect(() => {
     if (device.isTouch) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
     // Turn off lagSmoothing so GSAP ticker doesn't introduce jumpy compensation on 60Hz/120Hz displays
     gsap.ticker.lagSmoothing(0)
 
     const lenis = new Lenis({
-      duration: 0.9,
+      duration: 0.78,
       easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       orientation: 'vertical',
       gestureOrientation: 'vertical',
@@ -241,9 +204,7 @@ function MainLayout() {
   }, [isDesktopIntroTarget])
 
   return (
-    <div className="relative min-h-screen bg-transparent text-[var(--text-primary)] transition-colors duration-300">
-      <GrainOverlay />
-      <GlobalCanvasBackground />
+    <div className="relative min-h-screen bg-[var(--bg-base)] text-[var(--text-primary)] transition-colors duration-300">
 
       {/* Intro sequence strictly for Laptop & TV screens */}
       {isDesktopIntroTarget && !introFinished && (
@@ -271,15 +232,6 @@ function MainLayout() {
           {/* Act 2: Dedicated Division Sections (P, S, A) */}
           <PillarStack />
 
-          {/* Ribbon Marquee #1 */}
-          <CurvedLoop
-            text="FASTAPI BACKENDS • NEXT.JS FRONTENDS • DEVELOPER TOOLS • CLEAN ARCHITECTURE • 100% CODE OWNERSHIP • "
-            speed={0.065}
-            fontSize={15}
-            curveHeight={22}
-            className="w-full my-1 opacity-95"
-          />
-
           {/* Act 3: Studio Manifesto & Telemetry */}
           <About />
 
@@ -288,16 +240,6 @@ function MainLayout() {
 
           {/* Act 5: Community & Dispatch (All Devices) */}
           <SocialMediaSection />
-
-          {/* Ribbon Marquee #2 (All Devices) */}
-          <CurvedLoop
-            text="PRODUCTION CODEBASES • REST & WEBSOCKET APIS • POSTGRESQL & REDIS • ZERO CLOUD LOCK-IN • DIRECT ACCESS • "
-            direction="right"
-            speed={0.065}
-            fontSize={15}
-            curveHeight={22}
-            className="w-full my-1 opacity-95"
-          />
 
           {/* Act 6: Direct Founders Contact */}
           <Contact />
@@ -309,27 +251,22 @@ function MainLayout() {
   )
 }
 
-function GlobalCursor() {
-  const device = useDeviceProfile()
-  if (device.isTouch) return null
-  return <TargetCursor />
-}
-
 export default function App() {
   return (
     <ThemeProvider>
       <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
         <SEOHead />
         <ScrollToTop />
-        <GlobalCursor />
-        <Routes>
-          <Route path="/" element={<MainLayout />} />
-          <Route path="/products" element={<ProductsPage />} />
-          <Route path="/services" element={<ServicesPage />} />
-          <Route path="/academics" element={<AcademicsPage />} />
-          <Route path="/coming-soon" element={<ComingSoon />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+        <Suspense fallback={<div className="min-h-screen bg-[var(--bg-base)]" aria-busy="true" />}>
+          <Routes>
+            <Route path="/" element={<MainLayout />} />
+            <Route path="/products" element={<ProductsPage />} />
+            <Route path="/services" element={<ServicesPage />} />
+            <Route path="/academics" element={<AcademicsPage />} />
+            <Route path="/coming-soon" element={<ComingSoon />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </Suspense>
       </BrowserRouter>
     </ThemeProvider>
   )
